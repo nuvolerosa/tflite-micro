@@ -132,6 +132,7 @@ TfLiteStatus GatherPrepare(TfLiteContext* context, TfLiteNode* node) {
   switch (input->type) {
     case kTfLiteFloat32:
     case kTfLiteInt8:
+    case kTfLiteInt32:
       break;
     default:
       MicroPrintf("Type '%s' is not supported by gather.",
@@ -206,6 +207,9 @@ TfLiteStatus GatherEval(TfLiteContext* context, TfLiteNode* node) {
       case kTfLiteInt8:
         return Gather<int8_t, int32_t>(params, input, coords, output);
         break;
+      case kTfLiteInt32:
+        return Gather<int32_t, int32_t>(params, input, coords, output);
+        break;
       default:
         MicroPrintf("Type '%s' is not supported by gather.",
                     TfLiteTypeGetName(input->type));
@@ -213,7 +217,9 @@ TfLiteStatus GatherEval(TfLiteContext* context, TfLiteNode* node) {
         break;
     }
   }
-  return kTfLiteOk;
+  MicroPrintf("Coords type '%s' is not supported by gather.",
+              TfLiteTypeGetName(coords->type));
+  return kTfLiteError;
 }
 }  // namespace
 

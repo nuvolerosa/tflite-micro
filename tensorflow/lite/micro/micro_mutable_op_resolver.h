@@ -206,6 +206,10 @@ class MicroMutableOpResolver : public MicroOpResolver {
     return AddBuiltin(BuiltinOperator_CONV_2D, registration, ParseConv2D);
   }
 
+  TfLiteStatus AddConv3D(const TFLMRegistration& registration) {
+    return AddBuiltin(BuiltinOperator_CONV_3D, registration, ParseConv3D);
+  }
+
   TfLiteStatus AddCos(const TFLMRegistration& registration = Register_COS()) {
     return AddBuiltin(BuiltinOperator_COS, registration, ParseCos);
   }
@@ -675,6 +679,22 @@ class MicroMutableOpResolver : public MicroOpResolver {
 
   TfLiteStatus AddSum(const TFLMRegistration& registration = Register_SUM()) {
     return AddBuiltin(BuiltinOperator_SUM, registration, ParseReducer);
+  }
+
+  TfLiteStatus AddReduceProd(const TFLMRegistration& registration) {
+    return AddBuiltin(BuiltinOperator_REDUCE_PROD, registration, ParseReducer);
+  }
+
+  TfLiteStatus AddTile(const TFLMRegistration& registration) {
+    return AddBuiltin(BuiltinOperator_TILE, registration, ParseTile);
+  }
+
+  TfLiteStatus AddRange(const TFLMRegistration& registration) {
+    return AddBuiltin(BuiltinOperator_RANGE, registration, ParseRange);
+  }
+
+  TfLiteStatus AddTopkV2(const TFLMRegistration& registration) {
+    return AddBuiltin(BuiltinOperator_TOPK_V2, registration, ParseTopKV2);
   }
 
   TfLiteStatus AddSvdf(const TFLMRegistration& registration = Register_SVDF()) {

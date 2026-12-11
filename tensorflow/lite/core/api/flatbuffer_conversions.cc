@@ -249,6 +249,10 @@ TfLiteStatus ParseOpDataTfLite(const Operator* op, BuiltinOperator op_type,
       return ParseConv2D(op, error_reporter, allocator, builtin_data);
     }
 
+    case BuiltinOperator_CONV_3D: {
+      return ParseConv3D(op, error_reporter, allocator, builtin_data);
+    }
+
     case BuiltinOperator_CUMSUM: {
       return ParseCumsum(op, error_reporter, allocator, builtin_data);
     }
@@ -517,6 +521,18 @@ TfLiteStatus ParseOpDataTfLite(const Operator* op, BuiltinOperator op_type,
 
     case BuiltinOperator_SPLIT: {
       return ParseSplit(op, error_reporter, allocator, builtin_data);
+    }
+
+    case BuiltinOperator_TILE: {
+      return ParseTile(op, error_reporter, allocator, builtin_data);
+    }
+
+    case BuiltinOperator_RANGE: {
+      return ParseRange(op, error_reporter, allocator, builtin_data);
+    }
+
+    case BuiltinOperator_TOPK_V2: {
+      return ParseTopKV2(op, error_reporter, allocator, builtin_data);
     }
 
     case BuiltinOperator_SPLIT_V: {
@@ -1009,10 +1025,7 @@ TfLiteStatus ParseOpDataTfLite(const Operator* op, BuiltinOperator op_type,
     case BuiltinOperator_RELU_0_TO_1:
     case BuiltinOperator_SCATTER_ND:
     case BuiltinOperator_SLICE:
-    case BuiltinOperator_TILE:
-    case BuiltinOperator_TOPK_V2:
     case BuiltinOperator_TRANSPOSE:
-    case BuiltinOperator_RANGE:
     case BuiltinOperator_RANK:
     case BuiltinOperator_REAL:
     case BuiltinOperator_RFFT2D:
@@ -1329,6 +1342,32 @@ TfLiteStatus ParseConcatenation(const Operator* op,
     // TODO(b/157480169): We should either return kTfLiteError or fill in some
     // reasonable defaults in the params struct. We are not doing so until we
     // better understand the ramifications of changing the legacy behavior.
+  }
+
+  *builtin_data = params.release();
+  return kTfLiteOk;
+}
+
+TfLiteStatus ParseConv3D(const Operator* op, ErrorReporter* error_reporter,
+                         BuiltinDataAllocator* allocator, void** builtin_data) {
+  CheckParsePointerParams(op, error_reporter, allocator, builtin_data);
+
+  SafeBuiltinDataAllocator safe_allocator(allocator);
+  std::unique_ptr<TfLiteConv3DParams,
+                  SafeBuiltinDataAllocator::BuiltinDataDeleter>
+      params = safe_allocator.Allocate<TfLiteConv3DParams>();
+  TF_LITE_ENSURE(error_reporter, params != nullptr);
+
+  if (const auto* conv3d_params = op->builtin_options_as_Conv3DOptions()) {
+    params->padding = ConvertPadding(conv3d_params->padding());
+    params->activation =
+        ConvertActivation(conv3d_params->fused_activation_function());
+    params->stride_depth = conv3d_params->stride_d();
+    params->stride_height = conv3d_params->stride_h();
+    params->stride_width = conv3d_params->stride_w();
+    params->dilation_depth_factor = conv3d_params->dilation_d_factor();
+    params->dilation_height_factor = conv3d_params->dilation_h_factor();
+    params->dilation_width_factor = conv3d_params->dilation_w_factor();
   }
 
   *builtin_data = params.release();
@@ -2849,6 +2888,25 @@ TfLiteStatus ParseTanh(const Operator*, ErrorReporter*, BuiltinDataAllocator*,
                        void**) {
   return kTfLiteOk;
 }
+
+TfLiteStatus ParseTile(const Operator*, ErrorReporter*, BuiltinDataAllocator*,
+                       void** builtin_data) {
+  *builtin_data = nullptr;
+  return kTfLiteOk;
+}
+
+TfLiteStatus ParseRange(const Operator*, ErrorReporter*, BuiltinDataAllocator*,
+                        void** builtin_data) {
+  *builtin_data = nullptr;
+  return kTfLiteOk;
+}
+
+TfLiteStatus ParseTopKV2(const Operator*, ErrorReporter*, BuiltinDataAllocator*,
+                         void** builtin_data) {
+  *builtin_data = nullptr;
+  return kTfLiteOk;
+}
+
 //
 // We have this parse function instead of directly returning kTfLiteOk from the
 // switch-case in ParseOpData because this function is used as part of the
